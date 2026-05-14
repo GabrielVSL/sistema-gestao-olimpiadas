@@ -1,0 +1,51 @@
+@startuml
+left to right direction
+
+actor "Organizador" as org
+actor "Atleta\n(ou Comitê)" as atleta
+
+rectangle "Sistema de Gestão das Olimpíadas (SGO)" {
+  
+  usecase "Manter País" as UC_Pais
+  usecase "Manter Atleta" as UC_Atleta
+  usecase "Manter Local de Prova" as UC_Local
+  usecase "Manter Modalidade" as UC_Modalidade
+  
+  usecase "Cadastrar Competição" as UC1
+  
+  usecase "Inscrever Atleta" as UC2
+  usecase "Validar Exclusividade de País" as UC2_Valida
+  
+  usecase "Alocar Local para Competição" as UC3
+  usecase "Validar Conflito de Horário" as UC3_Valida
+  
+  usecase "Registrar Resultados (1º, 2º, 3º)" as UC4
+  usecase "Gerar Relatório de Medalhas" as UC5
+}
+
+org -- UC_Pais
+org -- UC_Atleta
+org -- UC_Local
+org -- UC_Modalidade
+org -- UC1
+org -- UC3
+org -- UC4
+org -- UC5
+
+atleta -- UC2
+org -- UC2
+
+UC2 .> UC2_Valida : <<include>>
+UC3 .> UC3_Valida : <<include>>
+
+note right of UC2_Valida
+  Regra 2: "só pode representar 
+  um país em cada modalidade"
+end note
+
+note right of UC3_Valida
+  Regra 3: "evitar conflitos de horário. 
+  só pode abrigar uma competição por vez"
+end note
+
+@enduml

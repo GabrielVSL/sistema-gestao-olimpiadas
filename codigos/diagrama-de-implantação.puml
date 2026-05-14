@@ -1,0 +1,53 @@
+@startuml
+skinparam linetype ortho
+skinparam nodesep 50
+skinparam ranksep 50
+skinparam defaultTextAlignment center
+
+skinparam node {
+  BackgroundColor #F9F9F9
+  BorderColor #333333
+}
+skinparam componentBackgroundColor #E1F5FE
+skinparam databaseBackgroundColor #FFF8E1
+
+node "Dispositivo do Usuário" <<device>> as Client {
+  node "Navegador Web" <<execution environment>> as Navegador {
+     component "Interface SGO\n(React SPA)" as ReactApp
+  }
+}
+
+node "Vercel / AWS Amplify" <<PaaS>> as FrontendHosting {
+  artifact "Build Estático\n(HTML, CSS, JS)" as StaticFiles
+}
+
+node "AWS / DigitalOcean" <<IaaS>> as Cloud {
+  node "Servidor VPS (Ubuntu Linux)" <<device>> as Servidor {
+    
+    component "Nginx" <<Reverse Proxy / TLS>> as Nginx
+    
+    node "Docker Engine" <<execution environment>> as Docker {
+      component "SGO API" <<Micronaut>> as MicronautApp {
+        artifact "Módulo de Inscrições"
+        artifact "Módulo de Competições"
+      }
+    }
+    
+  }
+}
+
+node "Turso" <<Edge Data Platform>> as TursoPlatform {
+  database "libSQL" <<Database>> as DB
+}
+
+Client -[hidden]right-> FrontendHosting
+
+Navegador ==right==> StaticFiles : "<<protocol>>\nHTTPS"
+
+ReactApp ==down==> Nginx : "<<protocol>>\nHTTPS / REST"
+
+Nginx -down-> MicronautApp : "<<protocol>>\nHTTP (Proxy Pass)"
+
+MicronautApp ==down==> DB : "<<protocol>>\nWSS / HTTPS"
+
+@enduml

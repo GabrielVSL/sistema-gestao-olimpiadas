@@ -1,0 +1,65 @@
+@startuml
+skinparam componentStyle uml2
+skinparam linetype ortho
+skinparam nodesep 90
+skinparam ranksep 90
+skinparam defaultTextAlignment center
+
+skinparam component {
+  BackgroundColor<<Front-end React>> #E1F5FE
+  BackgroundColor<<Micronaut Service>> #F3E5F5
+}
+skinparam databaseBackgroundColor #FFF8E1
+
+component "Interface de Usuário" <<Front-end React>> as UI
+
+package "SGO - Back-end" {
+  
+  interface "REST" as API_Insc
+  interface "REST" as API_Comp
+  interface "REST" as API_Rel
+  interface "REST" as API_Aloc
+  
+  component "Módulo de Inscrições" <<Micronaut Service>> as ModInsc
+  component "Módulo de Competições\ne Resultados" <<Micronaut Service>> as ModComp
+  component "Módulo de Relatórios" <<Micronaut Service>> as ModRel
+  component "Módulo de Alocação" <<Micronaut Service>> as ModAloc
+  
+  API_Insc -down- ModInsc
+  API_Comp -down- ModComp
+  API_Rel -down- ModRel
+  API_Aloc -down- ModAloc
+  
+  ' Forçando os módulos a ficarem lado a lado na ordem certa
+  ModInsc -[hidden]right-> ModComp
+  ModComp -[hidden]right-> ModRel
+  ModRel -[hidden]right-> ModAloc
+}
+
+database "Banco de Dados" <<libSQL / Turso>> as BD
+
+interface "TCP/IP" as DB_Insc
+interface "TCP/IP" as DB_Comp
+interface "TCP/IP" as DB_Rel
+interface "TCP/IP" as DB_Aloc
+
+DB_Insc -down- BD
+DB_Comp -down- BD
+DB_Rel -down- BD
+DB_Aloc -down- BD
+
+UI -down-( API_Insc
+UI -down-( API_Comp
+UI -down-( API_Rel
+UI -down-( API_Aloc
+
+ModInsc -down-( DB_Insc
+ModComp -down-( DB_Comp
+ModRel -down-( DB_Rel
+ModAloc -down-( DB_Aloc
+
+ModInsc .right.> ModComp
+ModComp .right.> ModAloc
+ModRel .left.> ModComp
+
+@enduml

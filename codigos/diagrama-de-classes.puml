@@ -1,0 +1,66 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam monochrome true
+skinparam linetype ortho
+skinparam nodesep 80
+skinparam ranksep 80
+hide circle
+
+class Pais {
+  - nome: String
+  - sigla: String
+}
+
+class Atleta {
+  - nome: String
+  - numeroInscricao: String
+  + validarExclusividade(): boolean
+}
+
+class Local {
+  - nome: String
+  - endereco: String
+  + isDisponivel(data: Date, horario: Time): boolean
+}
+
+class Competicao {
+  - modalidade: String
+  - data: Date
+  - horario: Time
+}
+
+class Inscricao <<Associativa>> {
+  - dataRegistro: Date
+}
+
+enum TipoMedalha {
+  OURO
+  PRATA
+  BRONZE
+}
+
+class Resultado {
+  - posicao: int
+  - medalha: TipoMedalha
+}
+
+class RelatorioMedalhas {
+  + gerarQuadroGeral(): void
+  + gerarDesempenhoPorPais(p: Pais): void
+}
+
+Atleta "1..*" -right- "0..*" Competicao
+(Atleta, Competicao) .. Inscricao
+
+Competicao "1" *-right- "0..3" Resultado
+
+Atleta "1..*" -down-> "1" Pais
+Competicao "0..*" -down-> "1" Local
+
+Resultado "0..*" ..> "1" Atleta
+Resultado "0..*" ..> "1" Pais
+
+RelatorioMedalhas .up.> Resultado
+RelatorioMedalhas .left.> Pais
+
+@enduml

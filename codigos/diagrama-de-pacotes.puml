@@ -1,0 +1,33 @@
+@startuml
+skinparam linetype ortho
+skinparam packageStyle folder
+skinparam nodesep 60
+skinparam ranksep 60
+skinparam defaultTextAlignment center
+
+package "exception" #EAEAEA {}
+
+package "controller" #E5C558 {}
+package "DTO" #C5D06A {}
+
+package "service" #B187AD {}
+
+package "repository" #F5ED9E {}
+package "model" #467CCB {}
+
+package "enum" #C9ED95 {}
+
+controller .up.> exception
+service .up.> exception
+repository .up.> exception
+
+controller .right.> DTO
+service .up.> DTO
+
+controller .down.> service
+service .down.> repository
+repository .right.> model
+
+model .down.> enum
+
+@enduml
